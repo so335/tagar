@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كأس التفوق - مدرسة المعرفة الثانوية للبنات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    
+    <style>
+        :root {
+            --royal-red: #8B0000;
+            --royal-red-light: #A52A2A;
+            --royal-red-dark: #5C0011;
+            --gold: #FFD700;
+            --gold-light: #FFF8DC;
+            --gold-dark: #DAA520;
+            --cream: #FFF8E7;
+            --dark-bg: #1a0000;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', 'Amiri', serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--royal-red-dark) 100%);
+            min-height: 100vh;
+            color: var(--cream);
+            overflow-x: hidden;
+        }
+        
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-icon {
+            position: absolute;
+            color: rgba(255, 215, 0, 0.1);
+            animation: float 15s infinite ease-in-out;
+            font-size: 2rem;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.1; }
+            50% { transform: translateY(-100px) rotate(180deg); opacity: 0.3; }
+        }
+        
+        .header {
+            background: linear-gradient(90deg, var(--royal-red-dark), var(--royal-red), var(--royal-red-dark));
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--gold);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.3), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .school-name {
+            font-size: 2rem;
+            color: var(--gold);
+            font-weight: 900;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            color: var(--gold-light);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            margin: 10px 0;
+            font-weight: 800;
+        }
+        
+        .subject-info {
+            color: var(--cream);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .staff-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(255,215,0,0.3);
+        }
+        
+        .staff-member {
+            background: rgba(255,215,0,0.15);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--gold);
+            font-size: 0.95rem;
+            color: var(--gold-light);
+        }
+        
+        .staff-member strong {
+            color: var(--gold);
+            font-weight: 700;
+        }
+        
+        .date-display {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,215,0,0.2);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 2px solid var(--gold);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .staff-info {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        .card {
+            background: linear-gradient(145deg, rgba(139,0,0,0.8), rgba(92,0,17,0.9));
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 0 20px rgba(255,215,0,0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(255,215,0,0.2), inset 0 0 30px rgba(255,215,0,0.2);
+        }
+        
+        .card-title {
+            color: var(--gold);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 10px;
+        }
+        
+        .card-title i {
+            font-size: 1.8rem;
+        }
+        
+        .student-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .student-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .student-list::-webkit-scrollbar-track {
+            background: var(--royal-red-dark);
+            border-radius: 4px;
+        }
+        
+        .student-list::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 4px;
+        }
+        
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: rgba(255,215,0,0.1);
+            border-radius: 10px;
+            border-right: 4px solid var(--gold);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .student-item:hover {
+            background: rgba(255,215,0,0.2);
+            transform: translateX(-5px);
+        }
+        
+        .student-item.selected {
+            background: rgba(255,215,0,0.4);
+            border-right: 4px solid #00ff00;
+            box-shadow: 0 0 15px rgba(255,215,0,0.3);
+        }
+        
+        .student-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--gold);
+            cursor: pointer;
+        }
+        
+        .student-info {
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .student-name {
+            font-weight: 600;
+            color: var(--cream);
+            font-size: 1.1rem;
+        }
+        
+        .student-class {
+            font-size: 0.9rem;
+            color: var(--gold);
+            background: rgba(139,0,0,0.5);
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        
+        .honor-count {
+            background: var(--gold);
+            color: var(--royal-red-dark);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+        
+        .motivational-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+            justify-content: center;
+        }
+        
+        .word-btn {
+            background: rgba(255,215,0,0.1);
+            border: 2px solid var(--gold);
+            color: var(--gold-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .word-btn:hover, .word-btn.active {
+            background: var(--gold);
+            color: var(--royal-red-dark);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255,215,0,0.4);
+        }
+        
+        .daily-honorees {
+            text-align: center;
+        }
+        
+        .honoree-card {
+            background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,215,0,0.05));
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 15px 0;
+            position: relative;
+            animation: glow 2s ease-in-out infinite alternate;
+            transition: all 0.5s ease;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(255,215,0,0.3); }
+            to { box-shadow: 0 0 30px rgba(255,215,0,0.6), 0 0 50px rgba(255,215,0,0.3); }
+        }
+        
+        .honoree-card.celebrating {
+            animation: celebrateCard 1s ease-in-out, glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes celebrateCard {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.05) rotate(-2deg); }
+            50% { transform: scale(1.1) rotate(2deg); }
+            75% { transform: scale(1.05) rotate(-1deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        
+        .crown-icon {
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .honoree-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            transition: all 0.5s ease;
+        }
+        
+        .honoree-card.celebrating .honoree-name {
+            animation: nameGlow 1s ease-in-out;
+        }
+        
+        @keyframes nameGlow {
+            0%, 100% { text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+            50% { text-shadow: 0 0 20px var(--gold), 0 0 40px var(--gold), 0 0 60px var(--gold); }
+        }
+        
+        .honoree-class {
+            color: var(--cream);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .motivational-word-display {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--gold), #FFA500);
+            color: var(--royal-red-dark);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 10px 0;
+            box-shadow: 0 5px 15px rgba(255,215,0,0.3);
+            animation: wordPulse 2s infinite;
+        }
+        
+        @keyframes wordPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .subject-tag {
+            display: inline-block;
+            background: var(--royal-red);
+            color: var(--gold);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            border: 2px solid var(--gold);
+            margin-top: 10px;
+        }
+        
+        .select-btn {
+            background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+            color: var(--royal-red-dark);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 20px 10px;
+            box-shadow: 0 10px 30px rgba(255,215,0,0.3);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .select-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255,215,0,0.5);
+        }
+        
+        .select-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .select-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .select-btn:hover::after {
+            opacity: 1;
+        }
+        
+        .clear-btn {
+            background: transparent;
+            border: 2px solid #ff6b6b;
+            color: #ff6b6b;
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        
+        .clear-btn:hover {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .parents-section {
+            background: linear-gradient(90deg, rgba(255,215,0,0.1), rgba(255,215,0,0.05), rgba(255,215,0,0.1));
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .parents-section::before {
+            content: '❝';
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            font-size: 8rem;
+            color: rgba(255,215,0,0.1);
+            font-family: serif;
+        }
+        
+        .parents-title {
+            color: var(--gold);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .parents-message {
+            font-size: 1.3rem;
+            line-height: 2;
+            color: var(--cream);
+            font-style: italic;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .refresh-msg-btn {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .refresh-msg-btn:hover {
+            background: var(--gold);
+            color: var(--royal-red-dark);
+        }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,215,0,0.05));
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255,215,0,0.2);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--gold);
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--cream);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .add-student-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .add-student-form input, .add-student-form select {
+            padding: 12px;
+            border: 2px solid var(--gold);
+            background: rgba(255,215,0,0.1);
+            color: var(--cream);
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+        }
+        
+        .add-student-form input::placeholder {
+            color: rgba(255,248,231,0.6);
+        }
+        
+        .add-btn {
+            background: var(--gold);
+            color: var(--royal-red-dark);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s;
+        }
+        
+        .add-btn:hover {
+            background: var(--gold-light);
+            transform: scale(1.05);
+        }
+        
+        .save-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .save-btn {
+            background: linear-gradient(90deg, var(--royal-red), var(--royal-red-light));
+            color: var(--gold);
+            border: 3px solid var(--gold);
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+        
+        .save-btn:hover {
+            background: var(--gold);
+            color: var(--royal-red-dark);
+            transform: scale(1.05);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+            color: var(--royal-red-dark);
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-weight: 700;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            border: 3px solid var(--royal-red);
+            font-size: 1.1rem;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .top-student-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(90deg, var(--gold), #FFA500);
+            color: var(--royal-red-dark);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        
+        .selection-counter {
+            background: var(--gold);
+            color: var(--royal-red-dark);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            margin: 15px 0;
+            display: inline-block;
+        }
+        
+        .word-selection {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255,215,0,0.05);
+            border-radius: 15px;
+            border: 2px dashed var(--gold);
+        }
+        
+        .word-selection label {
+            color: var(--gold);
+            font-weight: 700;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        /* تأثيرات الاحتفال */
+        .celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+        
+        .star-burst {
+            position: absolute;
+            font-size: 2rem;
+            color: var(--gold);
+            animation: starBurst 2s ease-out forwards;
+            text-shadow: 0 0 10px var(--gold);
+        }
+        
+        @keyframes starBurst {
+            0% {
+                transform: translate(0, 0) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .gold-particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: particleFloat 3s ease-out forwards;
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        .screen-shake {
+            animation: screenShake 0.5s ease-in-out;
+        }
+        
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .flash-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,215,0,0.8) 0%, transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9998;
+            animation: flash 0.5s ease-out;
+        }
+        
+        @keyframes flash {
+            0% { opacity: 0.8; }
+            100% { opacity: 0; }
+        }
+        
+        .arabic-pattern {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0;
+            animation: patternFloat 4s ease-in-out infinite;
+            color: var(--gold);
+        }
+        
+        @keyframes patternFloat {
+            0%, 100% { opacity: 0; transform: translateY(0) rotate(0deg); }
+            50% { opacity: 0.3; transform: translateY(-50px) rotate(180deg); }
+        }
+        
+        /* أنماط استيراد Excel الجديدة */
+        .import-section {
+            background: linear-gradient(135deg, rgba(0,100,0,0.2), rgba(0,100,0,0.1));
+            border: 2px dashed #4CAF50;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .import-btn {
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(76,175,80,0.3);
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .import-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(76,175,80,0.4);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .import-template-btn {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .import-template-btn:hover {
+            background: var(--gold);
+            color: var(--royal-red-dark);
+        }
+        
+        .import-info {
+            color: var(--cream);
+            font-size: 0.95rem;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+        
+        .import-info code {
+            background: rgba(255,215,0,0.2);
+            padding: 2px 8px;
+            border-radius: 5px;
+            color: var(--gold);
+            font-family: monospace;
+        }
+        
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .action-btn {
+            background: rgba(255,215,0,0.1);
+            border: 2px solid var(--gold);
+            color: var(--gold-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            background: var(--gold);
+            color: var(--royal-red-dark);
+        }
+        
+        .action-btn.danger {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+        
+        .action-btn.danger:hover {
+            background: #ff6b6b;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation" id="bgAnimation"></div>
+    <div class="celebration-overlay" id="celebrationOverlay"></div>
+    
+    <header class="header">
+        <div class="date-display" id="currentDate"></div>
+        
+        <div class="school-name">
+            <i class="fas fa-school"></i> مدرسة المعرفة الثانوية للبنات <i class="fas fa-school"></i>
+        </div>
+        
+        <h1><i class="fas fa-trophy"></i> كأس التفوق <i class="fas fa-trophy"></i></h1>
+        
+        <div class="subject-info">
+            مادة اللغة العربية - تكريم الطالبات المتميزات
+        </div>
+        
+        <div class="staff-info">
+            <div class="staff-member">
+                <strong>إعداد:</strong> أ. سوزان كليب
+            </div>
+            <div class="staff-member">
+                <strong>منسقة القسم:</strong> أ. جيهان فراج
+            </div>
+            <div class="staff-member">
+                <strong>المديرة المساعدة:</strong> أ. مردة يوسف بو علي
+            </div>
+            <div class="staff-member">
+                <strong>مديرة المدرسة:</strong> أ. هنادي علي فارس
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="stats-bar">
+            <div class="stat-box">
+                <span class="stat-number" id="totalStudents">0</span>
+                <span class="stat-label">إجمالي الطالبات</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number" id="honoredCount">0</span>
+                <span class="stat-label">الطالبات المكرمات</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number" id="honorPercentage">0%</span>
+                <span class="stat-label">نسبة التكريم</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number" id="todayHonorees">0</span>
+                <span class="stat-label">متميزات اليوم</span>
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-users"></i>
+                    اختيار الطالبات المتميزات
+                </div>
+                
+                <!-- قسم استيراد Excel الجديد -->
+                <div class="import-section">
+                    <div style="color: var(--gold); font-weight: 700; margin-bottom: 10px; font-size: 1.1rem;">
+                        <i class="fas fa-file-excel"></i> استيراد من Excel
+                    </div>
+                    <input type="file" id="excelFile" class="file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)">
+                    <button class="import-btn" onclick="document.getElementById('excelFile').click()">
+                        <i class="fas fa-upload"></i> اختيار ملف Excel
+                    </button>
+                    <button class="import-template-btn" onclick="downloadTemplate()">
+                        <i class="fas fa-download"></i> تحميل نموذج
+                    </button>
+                    <div class="import-info">
+                        يجب أن يحتوي الملف على عمودين: <code>الاسم</code> و <code>الصف</code><br>
+                        الصفوف المقبولة: أولى ثانوي، ثانية ثانوي، ثالثة ثانوي
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin: 10px 0; color: var(--gold); font-weight: 600;">
+                    - أو إضافة يدوية -
+                </div>
+                
+                <div class="add-student-form">
+                    <input type="text" id="newStudentName" placeholder="اسم الطالبة...">
+                    <select id="newStudentClass">
+                        <option value="أولى ثانوي">أولى ثانوي</option>
+                        <option value="ثانية ثانوي">ثانية ثانوي</option>
+                        <option value="ثالثة ثانوي">ثالثة ثانوي</option>
+                    </select>
+                    <button class="add-btn" onclick="addStudent()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                
+                <div class="bulk-actions">
+                    <button class="action-btn" onclick="selectAllStudents()">
+                        <i class="fas fa-check-square"></i> تحديد الكل
+                    </button>
+                    <button class="action-btn danger" onclick="clearAllStudents()">
+                        <i class="fas fa-trash"></i> حذف الكل
+                    </button>
+                    <button class="action-btn" onclick="exportToExcel()">
+                        <i class="fas fa-file-export"></i> تصدير لExcel
+                    </button>
+                </div>
+                
+                <div class="selection-counter" id="selectionCounter">
+                    تم اختيار: 0 / 3 طالبات
+                </div>
+                
+                <div class="student-list" id="studentList"></div>
+            </div>
+            
+            <div class="card daily-honorees">
+                <div class="card-title" style="justify-content: center;">
+                    <i class="fas fa-star"></i>
+                    طالبات اليوم المتميزات
+                    <i class="fas fa-star"></i>
+                </div>
+                
+                <div class="word-selection">
+                    <label><i class="fas fa-comment-dots"></i> اختري الكلمة التحفيزية:</label>
+                    <div class="motivational-words" id="motivationalWords">
+                        <button class="word-btn" onclick="selectWord('مبدعة')">مبدعة</button>
+                        <button class="word-btn" onclick="selectWord('مثابرة')">مثابرة</button>
+                        <button class="word-btn" onclick="selectWord('متفوقة')">متفوقة</button>
+                        <button class="word-btn" onclick="selectWord('نجمة')">نجمة</button>
+                        <button class="word-btn" onclick="selectWord('بارعة')">بارعة</button>
+                        <button class="word-btn" onclick="selectWord('متميزة')">متميزة</button>
+                        <button class="word-btn" onclick="selectWord('مجتهدة')">مجتهدة</button>
+                        <button class="word-btn" onclick="selectWord('موهوبة')">موهوبة</button>
+                        <button class="word-btn" onclick="selectWord('رائدة')">رائدة</button>
+                        <button class="word-btn" onclick="selectWord('متمكنة')">متمكنة</button>
+                        <button class="word-btn" onclick="selectWord('مبادرة')">مبادرة</button>
+                        <button class="word-btn" onclick="selectWord('مثالية')">مثالية</button>
+                    </div>
+                    <div id="selectedWordDisplay" style="margin-top: 10px; color: var(--gold); font-weight: 600;">
+                        الكلمة المختارة: <span id="currentWord" style="color: #00ff00; font-size: 1.2rem;">لم تُختر بعد</span>
+                    </div>
+                </div>
+                
+                <div style="margin: 15px 0;">
+                    <label style="color: var(--gold); font-weight: 600;">موضوع الحصة:</label>
+                    <select id="subjectSelect" style="margin-top: 10px; padding: 10px; border-radius: 10px; border: 2px solid var(--gold); background: rgba(255,215,0,0.1); color: var(--cream); font-family: 'Cairo'; width: 80%;">
+                        <option value="النحو العربي">النحو العربي</option>
+                        <option value="البلاغة">البلاغة</option>
+                        <option value="الأدب العربي">الأدب العربي</option>
+                        <option value="القراءة والنصوص">القراءة والنصوص</option>
+                        <option value="الإملاء">الإملاء</option>
+                        <option value="الخط العربي">الخط العربي</option>
+                        <option value="الشعر العربي">الشعر العربي</option>
+                        <option value="النقد الأدبي">النقد الأدبي</option>
+                        <option value="البلاغة والتفسير">البلاغة والتفسير</option>
+                        <option value="اللغة والإعلام">اللغة والإعلام</option>
+                        <option value="التراث العربي">التراث العربي</option>
+                        <option value="القصة العربية">القصة العربية</option>
+                    </select>
+                </div>
+                
+                <div id="dailyHonoreesContainer"></div>
+                
+                <div style="margin-top: 20px;">
+                    <button class="select-btn" id="honorBtn" onclick="honorSelectedStudents()" disabled>
+                        <i class="fas fa-crown"></i> تكريم المختارات
+                    </button>
+                    <button class="clear-btn" onclick="clearSelection()">
+                        <i class="fas fa-undo"></i> إلغاء الاختيار
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-chart-pie"></i>
+                    إحصائيات التميز
+                </div>
+                <div class="chart-container">
+                    <canvas id="honorChart"></canvas>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: rgba(255,215,0,0.1); border-radius: 10px; border: 2px solid var(--gold);">
+                    <div style="color: var(--gold); font-weight: 700; margin-bottom: 10px;">
+                        <i class="fas fa-trophy"></i> حاملة كأس التفوق:
+                    </div>
+                    <div id="topStudent" style="font-size: 1.2rem; color: var(--cream);">
+                        لم يتم التكريم بعد
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="parents-section">
+            <div class="parents-title">
+                <i class="fas fa-heart"></i>
+                شكر وتقدير لأولياء الأمور
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="parents-message" id="parentsMessage">
+                شكراً لكم أولياء الأمور الكرام على متابعتكم المستمرة ودعمكم لنا
+            </div>
+            <button class="refresh-msg-btn" onclick="refreshParentsMessage()">
+                <i class="fas fa-sync-alt"></i> تحديث الرسالة
+            </button>
+        </div>
+        
+        <div class="save-section">
+            <button class="save-btn" onclick="saveData()">
+                <i class="fas fa-save"></i> حفظ بيانات اليوم
+            </button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        let students = JSON.parse(localStorage.getItem('arabicHonorStudents')) || [
+            {id: 1, name: "سارة الأحمد", class: "أولى ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 2, name: "نورة العلي", class: "ثانية ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 3, name: "فاطمة الزهراء", class: "ثالثة ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 4, name: "مريم الحسن", class: "أولى ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 5, name: "ليلى الخالد", class: "ثانية ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 6, name: "آية محمد", class: "ثالثة ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 7, name: "رحمة عبدالله", class: "أولى ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 8, name: "جنى سعيد", class: "ثانية ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 9, name: "تسنيم فارس", class: "ثالثة ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 10, name: "روان خالد", class: "أولى ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 11, name: "ياسمين عمر", class: "ثانية ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 12, name: "ليان إبراهيم", class: "ثالثة ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 13, name: "هند موسى", class: "أولى ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 14, name: "بيان صالح", class: "ثانية ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 15, name: "رغد أحمد", class: "ثالثة ثانوي", honorCount: 0, lastHonored: null, achievements: []},
+            {id: 16, name: "دانة يوسف", class: "أولى ثانوي", honorCount: 0, lastHonored: null, achievements: []}
+        ];
+        
+        let dailyHonorees = JSON.parse(localStorage.getItem('arabicDailyHonorees')) || [];
+        let currentSubject = localStorage.getItem('arabicCurrentSubject') || "النحو العربي";
+        let selectedStudents = [];
+        let selectedWord = "";
+        
+        const parentMessages = [
+            "شكراً لكم أولياء الأمور الكرام على متابعتكم المستمرة ودعمكم لنا",
+            "تقديراً لجهودكم في تربية النشء وتعاونكم مع المدرسة",
+            "بفضل تعاونكم نحقق النجاح معاً - شكراً لثقتكم",
+            "أولياء الأمور الأفاضل: نجاح أبنائنا يبدأ من بيوتكم الطيبة",
+            "شكراً لكم على الاهتمام والمتابعة المستمرة لأداء بناتكم",
+            "نقدّر عالياً دوركم البناء في متابعة التحصيل الدراسي لبناتكم",
+            "بفضل الله ثم بفضل تعاونكم نرى التميز في أداء الطالبات",
+            "شكراً لكم على الردود السريعة والتواصل المستمر معنا"
+        ];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDate();
+            renderStudentList();
+            renderDailyHonorees();
+            updateStats();
+            initChart();
+            createBgAnimation();
+            
+            document.getElementById('subjectSelect').value = currentSubject;
+            document.getElementById('subjectSelect').addEventListener('change', function() {
+                currentSubject = this.value;
+                localStorage.setItem('arabicCurrentSubject', currentSubject);
+            });
+            
+            updateSelectionCounter();
+        });
+        
+        function updateDate() {
+            const date = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = date.toLocaleDateString('ar-SA', options);
+        }
+        
+        function createBgAnimation() {
+            const container = document.getElementById('bgAnimation');
+            const icons = ['fa-star', 'fa-book', 'fa-pen', 'fa-graduation-cap', 'fa-heart', 'fa-crown'];
+            
+            for (let i = 0; i < 20; i++) {
+                const icon = document.createElement('i');
+                icon.className = `fas ${icons[Math.floor(Math.random() * icons.length)]} floating-icon`;
+                icon.style.left = Math.random() * 100 + '%';
+                icon.style.top = Math.random() * 100 + '%';
+                icon.style.animationDelay = Math.random() * 15 + 's';
+                icon.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(icon);
+            }
+        }
+        
+        // ==================== دوال استيراد Excel الجديدة ====================
+        
+        function handleExcelImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                    
+                    processImportedData(jsonData);
+                } catch (error) {
+                    showNotification('خطأ في قراءة الملف! تأكد من صيغة Excel', 'error');
+                    console.error(error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            
+            // إعادة تعيين input file للسماح باختيار نفس الملف مرة أخرى
+            event.target.value = '';
+        }
+        
+        function processImportedData(data) {
+            if (data.length < 2) {
+                showNotification('الملف فارغ أو لا يحتوي على بيانات كافية', 'error');
+                return;
+            }
+            
+            // البحث عن أعمدة الاسم والصف
+            const headers = data[0].map(h => String(h).trim());
+            let nameIndex = -1;
+            let classIndex = -1;
+            
+            // البحث عن العناوين الممكنة
+            const nameKeywords = ['اسم', 'الاسم', 'name', 'الطالبة', 'طالبة', 'student'];
+            const classKeywords = ['صف', 'الصف', 'class', 'grade', 'الشعبة', 'شعبة'];
+            
+            headers.forEach((header, index) => {
+                const lowerHeader = header.toLowerCase();
+                if (nameKeywords.some(k => lowerHeader.includes(k))) nameIndex = index;
+                if (classKeywords.some(k => lowerHeader.includes(k))) classIndex = index;
+            });
+            
+            // إذا لم يتم العثور على الأعمدة، افترض العمود الأول للاسم والثاني للصف
+            if (nameIndex === -1) nameIndex = 0;
+            if (classIndex === -1) classIndex = 1;
+            
+            const validClasses = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+            let importedCount = 0;
+            let skippedCount = 0;
+            
+            // معالجة البيانات (تبدأ من الصف 1 لأن الصف 0 هو العناوين)
+            for (let i = 1; i < data.length; i++) {
+                const row = data[i];
+                if (!row[nameIndex]) continue;
+                
+                let studentName = String(row[nameIndex]).trim();
+                let studentClass = row[classIndex] ? String(row[classIndex]).trim() : '';
+                
+                // تنظيف الاسم
+                if (!studentName || studentName.length < 2) continue;
+                
+                // توحيد اسم الصف
+                if (!validClasses.includes(studentClass)) {
+                    // محاولة تصحيح اسم الصف
+                    if (studentClass.includes('أولى') || studentClass.includes('1')) {
+                        studentClass = 'أولى ثانوي';
+                    } else if (studentClass.includes('ثانية') || studentClass.includes('2')) {
+                        studentClass = 'ثانية ثانوي';
+                    } else if (studentClass.includes('ثالثة') || studentClass.includes('3')) {
+                        studentClass = 'ثالثة ثانوي';
+                    } else {
+                        studentClass = 'أولى ثانوي'; // القيمة الافتراضية
+                    }
+                }
+                
+                // التحقق من عدم التكرار
+                const exists = students.some(s => s.name === studentName && s.class === studentClass);
+                if (!exists) {
+                    students.push({
+                        id: Date.now() + i,
+                        name: studentName,
+                        class: studentClass,
+                        honorCount: 0,
+                        lastHonored: null,
+                        achievements: []
+                    });
+                    importedCount++;
+                } else {
+                    skippedCount++;
+                }
+            }
+            
+            saveToStorage();
+            renderStudentList();
+            updateStats();
+            
+            let msg = `تم استيراد ${importedCount} طالبة بنجاح!`;
+            if (skippedCount > 0) msg += ` (تم تخطي ${skippedCount} مكررة)`;
+            showNotification(msg);
+        }
+        
+        function downloadTemplate() {
+            // إنشاء نموذج Excel
+            const templateData = [
+                ['الاسم', 'الصف'],
+                ['سارة الأحمد', 'أولى ثانوي'],
+                ['نورة العلي', 'ثانية ثانوي'],
+                ['فاطمة الزهراء', 'ثالثة ثانوي']
+            ];
+            
+            const ws = XLSX.utils.aoa_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'الطالبات');
+            
+            // تحميل الملف
+            XLSX.writeFile(wb, 'نموذج_استيراد_الطالبات.xlsx');
+            showNotification('تم تحميل النموذج!');
+        }
+        
+        function exportToExcel() {
+            if (students.length === 0) {
+                showNotification('لا يوجد طالبات للتصدير!', 'error');
+                return;
+            }
+            
+            const exportData = students.map(s => ({
+                'الاسم': s.name,
+                'الصف': s.class,
+                'مرات التكريم': s.honorCount,
+                'آخر تكريم': s.lastHonored ? new Date(s.lastHonored).toLocaleDateString('ar-SA') : '-'
+            }));
+            
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'قائمة الطالبات');
+            
+            XLSX.writeFile(wb, `قائمة_الطالبات_${new Date().toLocaleDateString('ar-SA')}.xlsx`);
+            showNotification('تم تصدير القائمة بنجاح!');
+        }
+        
+        function selectAllStudents() {
+            if (students.length === 0) return;
+            selectedStudents = students.map(s => s.id);
+            renderStudentList();
+            updateSelectionCounter();
+            showNotification(`تم تحديد ${students.length} طالبة`);
+        }
+        
+        function clearAllStudents() {
+            if (students.length === 0) return;
+            if (confirm('هل أنت متأكد من حذف جميع الطالبات؟ لا يمكن التراجع عن هذا الإجراء!')) {
+                students = [];
+                selectedStudents = [];
+                dailyHonorees = [];
+                saveToStorage();
+                renderStudentList();
+                renderDailyHonorees();
+                updateStats();
+                updateSelectionCounter();
+                showNotification('تم حذف جميع الطالبات');
+            }
+        }
+        
+        // ==================== نهاية دوال Excel ====================
+        
+        function renderStudentList() {
+            const list = document.getElementById('studentList');
+            list.innerHTML = '';
+            
+            if (students.length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--gold-light);">لا يوجد طالبات. استوردي من Excel أو أضيفي يدوياً</div>';
+                return;
+            }
+            
+            students.forEach(student => {
+                const item = document.createElement('div');
+                item.className = 'student-item';
+                if (selectedStudents.includes(student.id)) {
+                    item.classList.add('selected');
+                }
+                
+                const isChecked = selectedStudents.includes(student.id) ? 'checked' : '';
+                
+                item.innerHTML = `
+                    <input type="checkbox" class="student-checkbox" ${isChecked} 
+                           onchange="toggleStudentSelection(${student.id})" 
+                           id="chk-${student.id}">
+                    <div class="student-info">
+                        <div class="student-name">${student.name}</div>
+                        <span class="student-class">${student.class}</span>
+                    </div>
+                    <span class="honor-count">${student.honorCount}</span>
+                    <button onclick="deleteStudent(${student.id})" style="background: transparent; border: none; color: #ff6b6b; cursor: pointer; margin-right: 8px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                
+                item.addEventListener('click', function(e) {
+                    if (e.target.type !== 'checkbox' && e.target.tagName !== 'BUTTON') {
+                        document.getElementById(`chk-${student.id}`).click();
+                    }
+                });
+                
+                list.appendChild(item);
+            });
+        }
+        
+        function toggleStudentSelection(id) {
+            const index = selectedStudents.indexOf(id);
+            if (index > -1) {
+                selectedStudents.splice(index, 1);
+            } else {
+                if (selectedStudents.length >= 3) {
+                    showNotification('يمكن اختيار 3 طالبات فقط!', 'error');
+                    renderStudentList();
+                    return;
+                }
+                selectedStudents.push(id);
+            }
+            renderStudentList();
+            updateSelectionCounter();
+        }
+        
+        function updateSelectionCounter() {
+            document.getElementById('selectionCounter').textContent = 
+                `تم اختيار: ${selectedStudents.length} / 3 طالبات`;
+            
+            const btn = document.getElementById('honorBtn');
+            if (selectedStudents.length === 3 && selectedWord !== "") {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-crown"></i> تكريم المختارات (' + selectedStudents.length + ')';
+            } else {
+                btn.disabled = selectedStudents.length !== 3 || selectedWord === "";
+                btn.innerHTML = '<i class="fas fa-crown"></i> تكريم المختارات';
+            }
+        }
+        
+        function selectWord(word) {
+            selectedWord = word;
+            document.getElementById('currentWord').textContent = word;
+            
+            document.querySelectorAll('.word-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === word) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            updateSelectionCounter();
+        }
+        
+        function addStudent() {
+            const nameInput = document.getElementById('newStudentName');
+            const classSelect = document.getElementById('newStudentClass');
+            
+            if (nameInput.value.trim() === '') {
+                showNotification('الرجاء إدخال اسم الطالبة', 'error');
+                return;
+            }
+            
+            const newStudent = {
+                id: Date.now(),
+                name: nameInput.value.trim(),
+                class: classSelect.value,
+                honorCount: 0,
+                lastHonored: null,
+                achievements: []
+            };
+            
+            students.push(newStudent);
+            saveToStorage();
+            renderStudentList();
+            updateStats();
+            
+            nameInput.value = '';
+            showNotification('تم إضافة الطالبة بنجاح!');
+        }
+        
+        function deleteStudent(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الطالبة؟')) {
+                students = students.filter(s => s.id !== id);
+                selectedStudents = selectedStudents.filter(sid => sid !== id);
+                saveToStorage();
+                renderStudentList();
+                updateStats();
+                updateSelectionCounter();
+                showNotification('تم حذف الطالبة');
+            }
+        }
+        
+        function triggerCelebration() {
+            const flash = document.createElement('div');
+            flash.className = 'flash-effect';
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 500);
+            
+            document.body.classList.add('screen-shake');
+            setTimeout(() => document.body.classList.remove('screen-shake'), 500);
+            
+            const duration = 3000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+            
+            const randomInRange = (min, max) => Math.random() * (max - min) + min;
+            
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+                
+                const particleCount = 50 * (timeLeft / duration);
+                
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+                    colors: ['#FFD700', '#FFA500', '#FF0000', '#FFFFFF', '#00FF00']
+                }));
+                
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+                    colors: ['#FFD700', '#FFA500', '#FF0000', '#FFFFFF', '#00FF00']
+                }));
+                
+                confetti(Object.assign({}, defaults, { 
+                    particleCount: particleCount * 1.5, 
+                    origin: { x: 0.5, y: 0.5 },
+                    colors: ['#FFD700', '#FFA500', '#FFFFFF'],
+                    shapes: ['circle', 'square']
+                }));
+            }, 250);
+            
+            confetti({
+                particleCount: 200,
+                spread: 100,
+                origin: { y: 0.6 },
+                colors: ['#FFD700', '#FFA500', '#FF0000', '#FFFFFF', '#00FF00', '#FF69B4'],
+                shapes: ['circle', 'square', 'star'],
+                scalar: 1.2
+            });
+            
+            createStarBurst();
+            createGoldParticles();
+            createArabicPatterns();
+            playCelebrationSound();
+        }
+        
+        function createStarBurst() {
+            const overlay = document.getElementById('celebrationOverlay');
+            const stars = ['⭐', '🌟', '✨', '💫', '🏆', '🎉', '🎊'];
+            
+            for (let i = 0; i < 30; i++) {
+                const star = document.createElement('div');
+                star.className = 'star-burst';
+                star.textContent = stars[Math.floor(Math.random() * stars.length)];
+                star.style.left = '50%';
+                star.style.top = '50%';
+                
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = 200 + Math.random() * 300;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                star.style.setProperty('--tx', `${tx}px`);
+                star.style.setProperty('--ty', `${ty}px`);
+                star.style.animationDelay = `${Math.random() * 0.5}s`;
+                
+                overlay.appendChild(star);
+                
+                setTimeout(() => star.remove(), 2000);
+            }
+        }
+        
+        function createGoldParticles() {
+            const overlay = document.getElementById('celebrationOverlay');
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'gold-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.bottom = '0';
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                particle.style.animationDuration = (2 + Math.random() * 2) + 's';
+                
+                overlay.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 4000);
+            }
+        }
+        
+        function createArabicPatterns() {
+            const overlay = document.getElementById('celebrationOverlay');
+            const patterns = ['۩', '❋', '✿', '❀', '☆', '✧'];
+            
+            for (let i = 0; i < 10; i++) {
+                const pattern = document.createElement('div');
+                pattern.className = 'arabic-pattern';
+                pattern.textContent = patterns[Math.floor(Math.random() * patterns.length)];
+                pattern.style.left = Math.random() * 100 + '%';
+                pattern.style.top = Math.random() * 100 + '%';
+                pattern.style.animationDelay = Math.random() * 2 + 's';
+                
+                overlay.appendChild(pattern);
+                
+                setTimeout(() => pattern.remove(), 4000);
+            }
+        }
+        
+        function playCelebrationSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                
+                const audioCtx = new AudioContext();
+                
+                const frequencies = [523.25, 659.25, 783.99, 1046.50];
+                frequencies.forEach((freq, index) => {
+                    const oscillator = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime + index * 0.1);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + index * 0.1 + 0.5);
+                    
+                    oscillator.start(audioCtx.currentTime + index * 0.1);
+                    oscillator.stop(audioCtx.currentTime + index * 0.1 + 0.5);
+                });
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+        
+        function honorSelectedStudents() {
+            if (selectedStudents.length !== 3) {
+                showNotification('يجب اختيار 3 طالبات بالضبط!', 'error');
+                return;
+            }
+            
+            if (selectedWord === "") {
+                showNotification('الرجاء اختيار كلمة تحفيزية!', 'error');
+                return;
+            }
+            
+            const subject = document.getElementById('subjectSelect').value;
+            const today = new Date().toISOString();
+            
+            dailyHonorees = [];
+            
+            selectedStudents.forEach(id => {
+                const student = students.find(s => s.id === id);
+                if (student) {
+                    student.honorCount++;
+                    student.lastHonored = today;
+                    student.achievements.push({
+                        date: today,
+                        subject: subject,
+                        word: selectedWord,
+                        type: "تميز يومي"
+                    });
+                    dailyHonorees.push({...student, todayWord: selectedWord});
+                }
+            });
+            
+            saveToStorage();
+            renderDailyHonorees();
+            updateStats();
+            updateChart();
+            
+            triggerCelebration();
+            
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.honoree-card');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('celebrating');
+                        setTimeout(() => card.classList.remove('celebrating'), 1000);
+                    }, index * 300);
+                });
+            }, 500);
+            
+            showNotification(`🎉 مبروك! تم تكريم 3 طالبات متميزات! ${selectedWord} 👏`);
+            
+            selectedStudents = [];
+            selectedWord = "";
+            document.getElementById('currentWord').textContent = "لم تُختر بعد";
+            document.querySelectorAll('.word-btn').forEach(btn => btn.classList.remove('active'));
+            renderStudentList();
+            updateSelectionCounter();
+        }
+        
+        function clearSelection() {
+            selectedStudents = [];
+            selectedWord = "";
+            document.getElementById('currentWord').textContent = "لم تُختر بعد";
+            document.querySelectorAll('.word-btn').forEach(btn => btn.classList.remove('active'));
+            renderStudentList();
+            updateSelectionCounter();
+            showNotification('تم إلغاء الاختيار');
+        }
+        
+        function renderDailyHonorees() {
+            const container = document.getElementById('dailyHonoreesContainer');
+            container.innerHTML = '';
+            
+            if (dailyHonorees.length === 0) {
+                container.innerHTML = '<div style="color: var(--gold-light); padding: 40px; font-size: 1.2rem;">اختر 3 طالبات وكلمة تحفيزية للتكريم</div>';
+                return;
+            }
+            
+            dailyHonorees.forEach((student, index) => {
+                const card = document.createElement('div');
+                card.className = 'honoree-card';
+                card.style.animationDelay = `${index * 0.2}s`;
+                card.innerHTML = `
+                    <div class="crown-icon"><i class="fas fa-trophy"></i></div>
+                    <div class="honoree-name">${student.name}</div>
+                    <div class="honoree-class">${student.class}</div>
+                    <div class="motivational-word-display">
+                        <i class="fas fa-star"></i> ${student.todayWord || student.achievements[student.achievements.length-1]?.word || 'متميزة'} <i class="fas fa-star"></i>
+                    </div>
+                    <span class="subject-tag">${currentSubject}</span>
+                    <div class="top-student-badge">
+                        <i class="fas fa-medal"></i>
+                        مرات التميز: ${student.honorCount}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function updateStats() {
+            const total = students.length;
+            const honored = students.filter(s => s.honorCount > 0).length;
+            const percentage = total > 0 ? Math.round((honored / total) * 100) : 0;
+            
+            document.getElementById('totalStudents').textContent = total;
+            document.getElementById('honoredCount').textContent = honored;
+            document.getElementById('honorPercentage').textContent = percentage + '%';
+            document.getElementById('todayHonorees').textContent = dailyHonorees.length;
+            
+            if (students.length > 0) {
+                const topStudent = students.reduce((prev, current) => 
+                    (prev.honorCount > current.honorCount) ? prev : current
+                );
+                if (topStudent.honorCount > 0) {
+                    document.getElementById('topStudent').innerHTML = `
+                        <strong style="color: var(--gold); font-size: 1.4rem;">${topStudent.name}</strong><br>
+                        <span style="font-size: 1rem;">${topStudent.class} - ${topStudent.honorCount} مرات تكريم</span>
+                    `;
+                }
+            }
+        }
+        
+        let honorChart;
+        function initChart() {
+            const ctx = document.getElementById('honorChart').getContext('2d');
+            
+            const subjectCounts = {};
+            students.forEach(s => {
+                s.achievements.forEach(ach => {
+                    subjectCounts[ach.subject] = (subjectCounts[ach.subject] || 0) + 1;
+                });
+            });
+            
+            honorChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(subjectCounts).length > 0 ? Object.keys(subjectCounts) : ['لم يبدأ التكريم بعد'],
+                    datasets: [{
+                        data: Object.keys(subjectCounts).length > 0 ? Object.values(subjectCounts) : [1],
+                        backgroundColor: [
+                            '#FFD700', '#FFA500', '#FF6B6B', '#4ECDC4', '#45B7D1', 
+                            '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F'
+                        ],
+                        borderColor: '#8B0000',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#FFD700',
+                                font: { family: 'Cairo', size: 12 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateChart() {
+            const subjectCounts = {};
+            students.forEach(s => {
+                s.achievements.forEach(ach => {
+                    subjectCounts[ach.subject] = (subjectCounts[ach.subject] || 0) + 1;
+                });
+            });
+            
+            if (Object.keys(subjectCounts).length > 0) {
+                honorChart.data.labels = Object.keys(subjectCounts);
+                honorChart.data.datasets[0].data = Object.values(subjectCounts);
+                honorChart.update();
+            }
+        }
+        
+        function refreshParentsMessage() {
+            const randomMsg = parentMessages[Math.floor(Math.random() * parentMessages.length)];
+            document.getElementById('parentsMessage').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('parentsMessage').textContent = randomMsg;
+                document.getElementById('parentsMessage').style.opacity = 1;
+            }, 300);
+        }
+        
+        function saveData() {
+            saveToStorage();
+            
+            const dataStr = JSON.stringify({
+                students: students,
+                dailyHonorees: dailyHonorees,
+                date: new Date().toISOString(),
+                subject: currentSubject
+            }, null, 2);
+            
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `كأس_التفوق_${new Date().toLocaleDateString('ar-SA')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('تم حفظ البيانات وتنزيل الملف بنجاح! ✅');
+        }
+        
+        function saveToStorage() {
+            localStorage.setItem('arabicHonorStudents', JSON.stringify(students));
+            localStorage.setItem('arabicDailyHonorees', JSON.stringify(dailyHonorees));
+        }
+        
+        function showNotification(message, type = 'success') {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.style.background = type === 'error' 
+                ? 'linear-gradient(90deg, #ff6b6b, #ee5a6f)' 
+                : 'linear-gradient(90deg, #FFD700, #FFA500)';
+            notif.style.fontSize = type === 'success' && message.includes('🎉') ? '1.3rem' : '1.1rem';
+            notif.classList.add('show');
+            
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 3000);
+        }
+        
+        document.getElementById('parentsMessage').style.transition = 'opacity 0.5s ease';
+    </script>
+</body>
+</html>
